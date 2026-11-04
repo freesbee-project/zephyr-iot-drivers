@@ -37,28 +37,43 @@ static void wait_until(uint32_t deadline)
 	}
 }
 
+/*
+ * One bit in system-clock cycles, rounded. It is a constant: the core has no
+ * hardware divider, so dividing per bit costs more than the bit itself and
+ * the real baud rate ends up far below the configured one.
+ */
+#define SOFT_UART_BIT_CYCLES \
+	((CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC + SOFT_UART_BAUD / 2U) / SOFT_UART_BAUD)
+
 static void put_byte(uint8_t byte)
 {
-	const uint32_t cycles_per_second = CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC;
-	const uint32_t baud = SOFT_UART_BAUD;
-	uint32_t start;
+	uint32_t deadline;
 	unsigned int key;
 
 	/* Keep an interrupt from stretching a bit and corrupting the UART frame. */
 	key = irq_lock();
-	start = sys_clock_cycle_get_32();
+	/*
+	 * Every edge, the start bit included, is "wait for a deadline, then call
+	 * gpio", so all of them carry the same call latency. The first call after
+	 * a pause can be slow (cold instruction cache, as long as a bit): make it
+	 * with the idle level before the frame is timed.
+	 */
+	(void)gpio_pin_set_raw(tx_gpio.port, tx_gpio.pin, 1);
+	wait_until(sys_clock_cycle_get_32());
+	deadline = sys_clock_cycle_get_32() + SOFT_UART_BIT_CYCLES;
+	wait_until(deadline);
 	(void)gpio_pin_set_raw(tx_gpio.port, tx_gpio.pin, 0);
 
 	for (uint32_t bit = 0U; bit < 8U; bit++) {
-		uint32_t offset = ((bit + 1U) * cycles_per_second) / baud;
-
-		wait_until(start + offset);
+		deadline += SOFT_UART_BIT_CYCLES;
+		wait_until(deadline);
 		(void)gpio_pin_set_raw(tx_gpio.port, tx_gpio.pin, (byte >> bit) & 1U);
 	}
 
-	wait_until(start + (9U * cycles_per_second) / baud);
+	deadline += SOFT_UART_BIT_CYCLES;
+	wait_until(deadline);
 	(void)gpio_pin_set_raw(tx_gpio.port, tx_gpio.pin, 1);
-	wait_until(start + (10U * cycles_per_second) / baud);
+	wait_until(deadline + SOFT_UART_BIT_CYCLES);
 	irq_unlock(key);
 }
 
