@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Senseair S8 CO2 sensor on a UART (9600 baud, 8N1, 3.3 V levels), read with
+  Modbus RTU. The node is a child of the UART node; the baud rate is that
+  node's `current-speed`.
+
+    &uart0 {
+        current-speed = <9600>;
+        co2: s8 {
+            compatible = "senseair,s8";
+        };
+    };
+
+compatible: "senseair,s8"
+
+include: [sensor-device.yaml, uart-device.yaml]
+
+properties:
+  address:
+    type: int
+    default: 254
+    description: |
+      Modbus address of the sensor. 254 (0xFE) reaches a sensor whatever its
+      own address, which suits a single sensor on the line.

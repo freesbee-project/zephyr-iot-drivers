@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config IOTDRV_SENSOR_SENSEAIR_S8
+	bool "Senseair S8 CO2 sensor (UART, Modbus RTU)"
+	default y
+	depends on DT_HAS_SENSEAIR_S8_ENABLED
+	select SERIAL
+	select SENSOR
+	help
+	  CO2 concentration from a Senseair S8 on a UART (9600 baud, 8N1),
+	  read with Modbus RTU input registers. Enabled by a "senseair,s8" node
+	  under the UART node.
+
+if IOTDRV_SENSOR_SENSEAIR_S8
+
+config IOTDRV_SENSOR_SENSEAIR_S8_RX_TIMEOUT_MS
+	int "Response timeout"
+	default 150
+	range 30 2000
+	help
+	  Longest wait for the 13-byte answer in sensor_sample_fetch(). The
+	  driver polls the UART while it waits, so a missing sensor costs this
+	  much CPU time per call.
+
+endif # IOTDRV_SENSOR_SENSEAIR_S8
