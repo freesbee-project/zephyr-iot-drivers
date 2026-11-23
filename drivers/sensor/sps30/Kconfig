@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config IOTDRV_SENSOR_SPS30
+	bool "Sensirion SPS30 particulate matter sensor (UART, SHDLC)"
+	default y
+	depends on DT_HAS_SENSIRION_SPS30_UART_ENABLED
+	select SERIAL
+	select SENSOR
+	help
+	  Mass and number concentrations of particulate matter and the typical
+	  particle size from a Sensirion SPS30 on a UART (115200 baud, 8N1).
+	  Enabled by a "sensirion,sps30-uart" node under the UART node. The
+	  channels are in iot_drivers/sps30.h.
+
+if IOTDRV_SENSOR_SPS30
+
+config IOTDRV_SENSOR_SPS30_RX_TIMEOUT_MS
+	int "Response timeout"
+	default 100
+	range 30 2000
+	help
+	  Longest wait for an answer. The driver polls the UART while it
+	  waits (a byte arrives every 87 us), so a missing sensor costs this
+	  much CPU time per call.
+
+endif # IOTDRV_SENSOR_SPS30

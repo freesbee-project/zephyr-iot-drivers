@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Sensirion SPS30 particulate matter sensor on a UART (115200 baud, 8N1,
+  SHDLC; the SPS30 has to be wired with its SEL pin floating for UART). The
+  node is a child of the UART node; the baud rate is that node's
+  `current-speed`.
+
+    &uart1 {
+        current-speed = <115200>;
+        dust: sps30 {
+            compatible = "sensirion,sps30-uart";
+        };
+    };
+
+  The fan and the laser run from the first sample until the device is
+  suspended (CONFIG_PM_DEVICE); the sensor's service life is about 8 years of
+  continuous running.
+
+compatible: "sensirion,sps30-uart"
+
+include: [sensor-device.yaml, uart-device.yaml]
