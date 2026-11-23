@@ -17,9 +17,11 @@ bridges that expose them over Zigbee or BLE.
       bl0942/                                  over UART
       bl0937/                                  CF/CF1 pulse counting
     drivers/sensor/cht8305/     CHT8305 temperature and humidity (Zephyr sensor API, I2C)
+    drivers/sensor/senseair_s8/ Senseair S8 CO2 (Zephyr sensor API, Modbus RTU over UART)
+    drivers/sensor/sps30/       Sensirion SPS30 particulate matter (Zephyr sensor API, SHDLC over UART)
     bridge/zigbee/              libraries -> ZCL clusters
     bridge/ble/                 libraries -> GATT services
-    dts/bindings/               devicetree bindings (vendor prefixes `iotdrv`, `belling`, `tuya`)
+    dts/bindings/               devicetree bindings (vendor prefixes `iotdrv`, `belling`, `tuya`, `senseair`)
     samples/
 
 Each part has its own `CONFIG_IOTDRV_*` option. Libraries and drivers must not
