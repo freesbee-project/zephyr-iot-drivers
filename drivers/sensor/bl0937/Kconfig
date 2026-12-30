@@ -26,7 +26,12 @@ config IOTDRV_SENSOR_BL0937_TIMER_COUNT
 	bool "Count the pulses with the SoC timers"
 	default y
 	depends on SOC_SERIES_TLSR825X
+	depends on !WDT_TLSR8258
 	help
+	  The TLSR8258 watchdog runs on the Timer2 tick: starting it reconfigures Timer2 and every
+	  feed zeroes the tick, so it cannot coexist with the CF1 counting below. Hence the
+	  dependency on the watchdog driver being off.
+
 	  Counting every CF and CF1 edge in a GPIO interrupt loses most of them above a few
 	  hundred pulses per second (the pending bit of the interrupt is one for all the edges
 	  that arrive before it is served), and CF1 gives 1.8 kHz at 230 V. The TLSR8258 timers
